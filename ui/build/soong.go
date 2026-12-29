@@ -215,6 +215,13 @@ func (pb PrimaryBuilderFactory) primaryBuilderInvocation(config Config) bootstra
 
 	commonArgs = append(commonArgs, "-l", filepath.Join(pb.config.FileListDir(), "Android.bp.list"))
 	invocationEnv := make(map[string]string)
+	// Forward Go GC/memory tuning into the env -i soong_build invocation.
+	// Without this, GOGC/GOMEMLIMIT set by the caller are silently stripped.
+	for _, key := range []string{"GOGC", "GOMEMLIMIT"} {
+		if val := os.Getenv(key); val != "" {
+			invocationEnv[key] = val
+		}
+	}
 	if pb.debugPort != "" {
 		//debug mode
 		commonArgs = append(commonArgs, "--delve_listen", pb.debugPort,
